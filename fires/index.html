@@ -200,6 +200,25 @@
       </p>
     </header>
 
+    <!-- The wall — prominent counters -->
+    <div class="border-l-4 border-amber-600 bg-black/50 px-5 py-4 max-w-3xl mb-8">
+      <div class="flex flex-wrap items-end gap-x-10 gap-y-4">
+        <div>
+          <div class="font-stencil text-4xl sm:text-5xl text-amber-500 leading-none"><span data-fires-burning>0</span></div>
+          <div class="font-stencil text-xs sm:text-sm tracking-[0.18em] text-stone-300 mt-1">Fires burning</div>
+        </div>
+        <div data-visitor-counter class="hidden">
+          <div class="font-stencil text-4xl sm:text-5xl text-amber-500 leading-none"><span data-visitor-count>—</span></div>
+          <div class="font-stencil text-xs sm:text-sm tracking-[0.18em] text-stone-300 mt-1">Men on the wall</div>
+        </div>
+        <div data-live-counter class="hidden">
+          <div class="font-stencil text-4xl sm:text-5xl text-amber-500 leading-none"><span data-live-count>—</span></div>
+          <div class="font-stencil text-xs sm:text-sm tracking-[0.18em] text-stone-300 mt-1">On watch now</div>
+        </div>
+      </div>
+      <p class="text-stone-400 text-sm mt-3">You are not the only man standing. Every number is a brother who showed up.</p>
+    </div>
+
     <!-- How it works -->
     <section class="rounded border border-amber-600/35 bg-amber-600/5 p-5 sm:p-6 mb-8">
       <div class="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-3">How it works</div>
@@ -229,11 +248,6 @@
       <button id="light-here-btn" type="button" class="px-4 py-2.5 rounded border steel-border bg-[#141619] hover:border-amber-600/60 text-stone-200 font-semibold text-xs uppercase tracking-wider transition">
         Light a fire at map center
       </button>
-      <div class="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        <span><span id="fires-burning-count" class="font-stencil text-amber-500 text-sm">0</span> fires burning</span>
-        <span data-visitor-counter class="hidden">Men on the wall: <span data-visitor-count class="font-stencil text-amber-500 text-sm">—</span></span>
-        <span data-live-counter class="hidden">On watch now: <span data-live-count class="font-stencil text-amber-500 text-sm">—</span></span>
-      </div>
     </div>
 
     <!-- Map -->
@@ -426,7 +440,9 @@
           delete markersById[id];
         }
       });
-      document.getElementById("fires-burning-count").textContent = String(liveFires.length);
+      document.querySelectorAll("[data-fires-burning]").forEach(function (el) {
+        el.textContent = String(liveFires.length);
+      });
     }
 
     function pruneExpired() {
