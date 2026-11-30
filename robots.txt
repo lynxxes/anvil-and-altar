@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lynxxes.github.io/anvil-and-altar/sitemap.xml
