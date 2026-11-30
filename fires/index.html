@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Light a Fire | Anvil &amp; Altar</title>
+<meta name="description" content="A live watchfire map for men. Light a fire where you stand — it burns 24 hours, then goes out. Another brother sees your flame and knows he's not alone." />
+<link rel="canonical" href="https://lynxxes.github.io/anvil-and-altar/fires/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Light a Fire | Anvil &amp; Altar" />
+<meta property="og:description" content="A live watchfire map for men. Light a fire where you stand — it burns 24 hours. Another brother sees your flame and knows he's not alone." />
+<meta property="og:url" content="https://lynxxes.github.io/anvil-and-altar/fires/" />
+<meta property="og:image" content="https://lynxxes.github.io/anvil-and-altar/assets/hero-anvil-altar.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Light a Fire | Anvil &amp; Altar" />
+<meta name="twitter:description" content="A live watchfire map for men. Light a fire where you stand — it burns 24 hours. Another brother sees your flame and knows he's not alone." />
+<meta name="twitter:image" content="https://lynxxes.github.io/anvil-and-altar/assets/hero-anvil-altar.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700;800&amp;family=Oswald:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --bg-iron: #0b0c0e;
+    --bg-slate: #141619;
+    --bg-card: #191c20;
+    --border-steel: #2a2e35;
+    --ember: #d97706;
+    --ember-bright: #f59e0b;
+    --text-bone: #e7e5e4;
+    --text-ash: #a8a29e;
+  }
+  body {
+    background-color: var(--bg-iron);
+    color: var(--text-bone);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display {
+    font-family: 'Oswald', Georgia, Cambria, "Times New Roman", Times, serif;
+    letter-spacing: 0.01em;
+  }
+  .font-stencil {
+    font-family: 'Anton', 'Oswald', 'Arial Narrow', sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .hazard-stripe {
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, #d97706 0 14px, #0b0c0e 14px 28px);
+  }
+  .stamp {
+    display: inline-block;
+    border: 2px solid currentColor;
+    padding: 0.15rem 0.6rem;
+    transform: rotate(-2deg);
+    letter-spacing: 0.18em;
+  }
+  .steel-border {
+    border-color: var(--border-steel);
+  }
+  .ember-glow:hover {
+    box-shadow: 0 0 24px rgba(217, 119, 6, 0.16);
+    border-color: rgba(217, 119, 6, 0.55);
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0b0c0e; }
+  ::-webkit-scrollbar-thumb { background: #2a2e35; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #444954; }
+
+  /* ---- Watchfire map ---- */
+  #fire-map {
+    height: min(72vh, 600px);
+    min-height: 380px;
+    width: 100%;
+    background: #0b0c0e;
+    z-index: 0;
+  }
+  .leaflet-container {
+    background: #0b0c0e;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  .leaflet-control-zoom a,
+  .leaflet-control-attribution {
+    background: #141619 !important;
+    color: #a8a29e !important;
+    border-color: #2a2e35 !important;
+  }
+  .leaflet-control-zoom a:hover { color: #f59e0b !important; }
+  .leaflet-control-attribution a { color: #d97706 !important; }
+  .leaflet-popup-content-wrapper {
+    background: #141619;
+    color: #e7e5e4;
+    border: 1px solid #2a2e35;
+    border-radius: 6px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  }
+  .leaflet-popup-tip { background: #141619; border: 1px solid #2a2e35; }
+  .leaflet-popup-content { margin: 12px 14px; line-height: 1.5; font-size: 0.875rem; }
+  .leaflet-popup-close-button { color: #a8a29e !important; }
+  .leaflet-popup-close-button:hover { color: #f59e0b !important; }
+
+  /* Flame marker (inline SVG, no emoji) */
+  .fire-marker { background: transparent; border: none; }
+  .fire-marker svg {
+    display: block;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+    transform-origin: 50% 100%;
+    animation: flame-flicker 1.6s ease-in-out infinite;
+  }
+  .fire-marker-pending svg {
+    opacity: 0.55;
+    animation: flame-pulse 1s ease-in-out infinite;
+  }
+  @keyframes flame-flicker {
+    0%, 100% { transform: scale(1) rotate(-1.2deg); }
+    30% { transform: scale(1.07, 1.12) rotate(1deg); }
+    60% { transform: scale(0.96, 1.04) rotate(-0.6deg); }
+  }
+  @keyframes flame-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(1.12); opacity: 0.85; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fire-marker svg { animation: none; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Light a Fire | Anvil & Altar",
+  "description": "A live watchfire map for men. Light a fire where you stand — it burns 24 hours, then goes out.",
+  "url": "https://lynxxes.github.io/anvil-and-altar/fires/",
+  "author": { "@type": "Person", "name": "Colin Schwager" },
+  "inLanguage": "en-US"
+}
+</script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-600/30 selection:text-amber-200">
+
+  <!-- Field-manual top strip -->
+  <div class="bg-amber-600 text-stone-950">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 font-stencil text-[11px] sm:text-xs tracking-[0.18em]">
+      <span>Field Manual // Dispatches for Men</span>
+      <span class="hidden sm:inline">Est. 2026</span>
+      <span class="hidden md:inline">Iron &amp; Ether &middot; Stone &amp; Smoke</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b steel-border bg-[#0b0c0e]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="https://lynxxes.github.io/anvil-and-altar/" class="flex items-center gap-3 text-left group focus:outline-none">
+        <span class="stamp w-9 h-9 rounded-sm bg-amber-600/15 border-amber-600/60 flex items-center justify-center text-amber-500 font-stencil text-sm group-hover:bg-amber-600/25 transition">
+          A&amp;A
+        </span>
+        <div>
+          <span class="font-stencil text-lg sm:text-xl text-stone-100 block leading-none">
+            ANVIL &amp; ALTAR
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-stone-400 hidden sm:block mt-1">
+            Iron &amp; Ether &middot; Stone &amp; Smoke
+          </span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-300">
+        <a href="https://lynxxes.github.io/anvil-and-altar/#dispatches" class="hover:text-amber-400 transition">Dispatches</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/#pillars" class="hover:text-amber-400 transition">Pillars</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/#books" class="hover:text-amber-400 transition">The Books</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/#about" class="hover:text-amber-400 transition">About</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/fires/" class="text-amber-400 font-semibold">Light a Fire</a>
+      </nav>
+
+      <a href="https://lynxxes.github.io/anvil-and-altar/" class="px-3 py-1.5 rounded border steel-border bg-[#141619] hover:border-amber-600/50 text-xs font-medium text-stone-300 transition">All Dispatches</a>
+    </div>
+  </header>
+  <div class="hazard-stripe"></div>
+
+  <!-- FIRES PAGE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+    <div class="mb-8 flex items-center justify-between gap-4 border-b steel-border pb-4">
+      <a href="https://lynxxes.github.io/anvil-and-altar/" class="inline-flex items-center gap-2 text-sm font-semibold text-amber-500 hover:text-amber-400 transition">
+        <span>&larr;</span>
+        <span>All Dispatches</span>
+      </a>
+      <span class="text-xs uppercase tracking-widest text-stone-500">Anvil &amp; Altar</span>
+    </div>
+
+    <header class="mb-8 max-w-3xl">
+      <span class="stamp font-stencil text-amber-400 text-[11px] mb-4">Watchfire Map</span>
+      <h1 class="font-stencil text-4xl sm:text-6xl text-stone-100 leading-[0.95] mt-4 mb-4">Light a Fire</h1>
+      <p class="text-stone-300 text-base sm:text-lg leading-relaxed">
+        Light a fire where you stand. It burns 24 hours, then goes out on its own.
+        Another brother sees your flame on the map and knows he's not alone in the fight.
+        No accounts. No names. Just a fire, and a man holding his ground.
+      </p>
+    </header>
+
+    <!-- How it works -->
+    <section class="rounded border border-amber-600/35 bg-amber-600/5 p-5 sm:p-6 mb-8">
+      <div class="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-3">How it works</div>
+      <ol class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-stone-200 leading-relaxed">
+        <li><span class="font-stencil text-amber-500 text-lg mr-2">01</span>Tap the map where you stand — or use your location. Your exact spot is never shown to anyone, just the flame.</li>
+        <li><span class="font-stencil text-amber-500 text-lg mr-2">02</span>Add a line if you want: a need, a battle, a name to pray for. Keep it short. Never put your name in it.</li>
+        <li><span class="font-stencil text-amber-500 text-lg mr-2">03</span>Your fire burns 24 hours, then goes out. One fire per man, per day. Tap a flame to see what a brother is carrying.</li>
+      </ol>
+    </section>
+
+    <!-- Not configured yet -->
+    <div id="fires-offline-notice" class="hidden rounded border border-amber-600/35 bg-amber-600/5 p-4 mb-6 text-sm text-stone-200">
+      <span class="font-semibold text-amber-400">The watchfire isn't lit yet.</span>
+      The map below is live, but fires can't be lit until the fire map is wired up. Check back soon — and when it's ready, bring a brother with you.
+    </div>
+
+    <!-- Map load failure -->
+    <div id="map-error" class="hidden rounded border border-red-500/40 bg-red-500/5 p-4 mb-6 text-sm text-stone-200">
+      The map couldn't load. Check your connection and refresh the page — the fires are still burning, you just can't see them right now.
+    </div>
+
+    <!-- Controls -->
+    <div class="flex flex-wrap items-center gap-3 mb-4">
+      <button id="use-location-btn" type="button" class="px-4 py-2.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs uppercase tracking-wider transition">
+        Use my location
+      </button>
+      <button id="light-here-btn" type="button" class="px-4 py-2.5 rounded border steel-border bg-[#141619] hover:border-amber-600/60 text-stone-200 font-semibold text-xs uppercase tracking-wider transition">
+        Light a fire at map center
+      </button>
+      <div class="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-wider text-stone-400">
+        <span><span id="fires-burning-count" class="font-stencil text-amber-500 text-sm">0</span> fires burning</span>
+        <span data-visitor-counter class="hidden">Men on the wall: <span data-visitor-count class="font-stencil text-amber-500 text-sm">—</span></span>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div id="fire-map" class="rounded border steel-border overflow-hidden mb-8" role="application" aria-label="Watchfire map — tap to light a fire where you stand"></div>
+
+    <!-- Light-a-fire panel (hidden until a spot is picked) -->
+    <section id="light-panel" class="hidden rounded border border-amber-600/35 bg-[#141619] p-5 sm:p-6 mb-8">
+      <div class="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-1">Light your fire</div>
+      <p class="text-sm text-stone-300 mb-4">
+        Spot picked: <span id="light-coords" class="font-semibold text-stone-100">—</span>.
+        One fire per man, per day. No name, no account — just a flame.
+      </p>
+      <label for="fire-note" class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">
+        A line for the brothers (optional, 120 characters max)
+      </label>
+      <input id="fire-note" type="text" maxlength="120" placeholder="e.g. Pray for my marriage. Holding the line at home." class="w-full px-3 py-2.5 rounded bg-[#181b20] border steel-border text-sm text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-600 mb-2" />
+      <p class="text-xs text-stone-500 mb-4"><span id="note-count">0</span>/120 characters. Keep it clean — no names, no contact info.</p>
+      <div class="flex flex-wrap gap-3">
+        <button id="light-confirm-btn" type="button" class="px-5 py-2.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs uppercase tracking-wider transition">
+          Light it
+        </button>
+        <button id="light-cancel-btn" type="button" class="px-5 py-2.5 rounded border steel-border bg-[#181b20] hover:border-amber-600/60 text-stone-200 font-semibold text-xs uppercase tracking-wider transition">
+          Cancel
+        </button>
+      </div>
+    </section>
+
+    <p class="text-xs text-stone-500 leading-relaxed max-w-3xl">
+      A word of caution: a fire marks a place, not a person. Don't post your home address, your name, or anything that could identify you or your family. If you're in crisis, don't wait on a flame — call a brother, your pastor, or emergency services now.
+    </p>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded border border-amber-600/50 bg-[#181b20] text-stone-100 text-sm font-medium shadow-xl"></div>
+
+  <!-- Footer -->
+  <footer class="border-t steel-border bg-[#090a0c] py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <div>&copy; 2026 Anvil &amp; Altar &middot; Colin Schwager. Built for GitHub Pages.</div>
+      <div data-visitor-counter class="hidden font-stencil tracking-[0.18em] text-stone-400">MEN ON THE WALL: <span data-visitor-count class="text-amber-500">—</span></div>
+      <div class="flex items-center gap-5">
+        <a href="https://lynxxes.github.io/anvil-and-altar/fires/" class="hover:text-amber-400 transition">Light a Fire</a>
+        <a href="https://www.amazon.com/clp/B0GW37TH1P?lv=shuf&channelId=500" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Iron &amp; Ether on Amazon</a>
+        <a href="https://anvilandaltarblog.substack.com" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Substack</a>
+        <a href="https://www.threads.com/@colinschwager" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Threads</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/#dispatches" class="hover:text-amber-400 transition">Top Dispatches</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../firebase-config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="../visitor-counter.js"></script>
+  <script type="module">
+    import {
+      FIREBASE_READY,
+      FIRE_TTL_MS,
+      recordVisit,
+      subscribeFires,
+      lightFire
+    } from "../firebase-app.js";
+
+    /* ------------------------------------------------------------------ */
+    /* Small helpers                                                       */
+    /* ------------------------------------------------------------------ */
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._aaToastTimer);
+      window._aaToastTimer = setTimeout(function () {
+        toast.classList.add("hidden");
+      }, 3000);
+    }
+
+    function formatRemaining(expiresAtMs) {
+      const ms = Math.max(0, expiresAtMs - Date.now());
+      const hours = Math.floor(ms / 3600000);
+      const minutes = Math.floor((ms % 3600000) / 60000);
+      if (hours <= 0) return minutes + "m";
+      return hours + "h " + minutes + "m";
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Visitor counter (footer + map bar)                                  */
+    /* ------------------------------------------------------------------ */
+
+    if (FIREBASE_READY) {
+      /* visitor-counter.js (loaded above) renders the live count into the
+         footer and map bar; recordVisit() here counts this page view. */
+      recordVisit();
+    } else {
+      document.getElementById("fires-offline-notice").classList.remove("hidden");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Flame marker (inline SVG — no emoji)                                */
+    /* ------------------------------------------------------------------ */
+
+    var FLAME_PATH =
+      "M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z";
+
+    function flameSvg() {
+      return (
+        '<svg width="30" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="' + FLAME_PATH + '" fill="#f59e0b" stroke="#92400e" stroke-width="0.5"/>' +
+        '<g transform="translate(12 14) scale(0.45) translate(-12 -12)">' +
+        '<path d="' + FLAME_PATH + '" fill="#fde68a"/>' +
+        "</g></svg>"
+      );
+    }
+
+    function flameIcon(pending) {
+      return L.divIcon({
+        className: "fire-marker" + (pending ? " fire-marker-pending" : ""),
+        html: flameSvg(),
+        iconSize: [30, 38],
+        iconAnchor: [15, 36],
+        popupAnchor: [0, -32]
+      });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Map                                                                 */
+    /* ------------------------------------------------------------------ */
+
+    var map = null;
+    var fireLayer = null;
+    var pendingMarker = null;
+    var pendingLatLng = null;
+    var liveFires = [];
+    var markersById = {};
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("map-error").classList.remove("hidden");
+        return;
+      }
+      map = L.map("fire-map", {
+        worldCopyJump: true,
+        minZoom: 2,
+        maxZoom: 18,
+        zoomControl: true
+      }).setView([20, 0], 2);
+
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+        maxZoom: 19
+      }).addTo(map);
+
+      fireLayer = L.layerGroup().addTo(map);
+
+      map.on("click", function (e) {
+        openLightPanel(e.latlng);
+      });
+
+      if (FIREBASE_READY) {
+        subscribeFires(function (fires) {
+          liveFires = fires;
+          renderFires();
+        });
+        /* Prune burnt-out flames on a timer — expiry is time-based, and
+           Firestore won't push an update when a fire simply ages out. */
+        setInterval(pruneExpired, 60000);
+      }
+    }
+
+    function renderFires() {
+      if (!fireLayer) return;
+      var seen = {};
+      liveFires.forEach(function (fire) {
+        seen[fire.id] = true;
+        if (markersById[fire.id]) {
+          markersById[fire.id].setLatLng([fire.lat, fire.lng]);
+          return;
+        }
+        var marker = L.marker([fire.lat, fire.lng], { icon: flameIcon(false) });
+        marker.bindPopup(buildFirePopup(fire));
+        marker.addTo(fireLayer);
+        markersById[fire.id] = marker;
+      });
+      Object.keys(markersById).forEach(function (id) {
+        if (!seen[id]) {
+          fireLayer.removeLayer(markersById[id]);
+          delete markersById[id];
+        }
+      });
+      document.getElementById("fires-burning-count").textContent = String(liveFires.length);
+    }
+
+    function pruneExpired() {
+      var now = Date.now();
+      var before = liveFires.length;
+      liveFires = liveFires.filter(function (f) {
+        return f.expiresAtMs > now;
+      });
+      if (liveFires.length !== before) renderFires();
+    }
+
+    function buildFirePopup(fire) {
+      var wrap = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "font-stencil text-amber-500 tracking-wider text-sm mb-1";
+      title.textContent = "A BROTHER STANDS HERE";
+      wrap.appendChild(title);
+      if (fire.note) {
+        var note = document.createElement("div");
+        note.textContent = fire.note;
+        wrap.appendChild(note);
+      } else {
+        var plain = document.createElement("div");
+        plain.className = "text-stone-400";
+        plain.textContent = "No words. Just a fire, and a man holding his ground.";
+        wrap.appendChild(plain);
+      }
+      var meta = document.createElement("div");
+      meta.className = "text-xs text-stone-500 mt-2";
+      meta.textContent = "Burns out in " + formatRemaining(fire.expiresAtMs) + " — then it's gone.";
+      wrap.appendChild(meta);
+      return wrap;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Lighting a fire                                                     */
+    /* ------------------------------------------------------------------ */
+
+    var LIT_GUARD_KEY = "aa_fire_lit_at";
+
+    function alreadyLitToday() {
+      try {
+        var at = Number(localStorage.getItem(LIT_GUARD_KEY) || 0);
+        return at && Date.now() - at < FIRE_TTL_MS;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function litRemaining() {
+      try {
+        var at = Number(localStorage.getItem(LIT_GUARD_KEY) || 0);
+        return formatRemaining(at + FIRE_TTL_MS);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function openLightPanel(latlng) {
+      if (!map) return;
+      if (!FIREBASE_READY) {
+        showToast("The watchfire isn't lit yet — fires can't be lit until the map is wired up.");
+        return;
+      }
+      if (alreadyLitToday()) {
+        showToast("You already have a fire burning. It goes out in " + litRemaining() + ".");
+        return;
+      }
+      pendingLatLng = latlng;
+      if (pendingMarker) map.removeLayer(pendingMarker);
+      pendingMarker = L.marker([latlng.lat, latlng.lng], { icon: flameIcon(true) }).addTo(map);
+      document.getElementById("light-coords").textContent =
+        latlng.lat.toFixed(2) + ", " + latlng.lng.toFixed(2);
+      document.getElementById("light-panel").classList.remove("hidden");
+      document.getElementById("light-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("fire-note").focus({ preventScroll: true });
+    }
+
+    function closeLightPanel() {
+      pendingLatLng = null;
+      if (pendingMarker && map) map.removeLayer(pendingMarker);
+      pendingMarker = null;
+      document.getElementById("light-panel").classList.add("hidden");
+      document.getElementById("fire-note").value = "";
+      document.getElementById("note-count").textContent = "0";
+    }
+
+    document.getElementById("fire-note").addEventListener("input", function (e) {
+      document.getElementById("note-count").textContent = String(e.target.value.length);
+    });
+
+    document.getElementById("light-cancel-btn").addEventListener("click", closeLightPanel);
+
+    document.getElementById("light-confirm-btn").addEventListener("click", function () {
+      if (!pendingLatLng) return;
+      var btn = document.getElementById("light-confirm-btn");
+      var note = document.getElementById("fire-note").value;
+      btn.disabled = true;
+      btn.textContent = "Lighting…";
+      lightFire({ lat: pendingLatLng.lat, lng: pendingLatLng.lng, note: note })
+        .then(function () {
+          try {
+            localStorage.setItem(LIT_GUARD_KEY, String(Date.now()));
+          } catch (e) {}
+          closeLightPanel();
+          showToast("Fire lit. It burns 24 hours — a brother will see it.");
+        })
+        .catch(function (err) {
+          console.warn("[anvil-altar] Could not light fire:", err);
+          showToast("That fire didn't catch. Check your connection and try again.");
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = "Light it";
+        });
+    });
+
+    document.getElementById("use-location-btn").addEventListener("click", function () {
+      if (!map) return;
+      if (!navigator.geolocation) {
+        showToast("Your device doesn't share location — tap the map to pick a spot instead.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          var ll = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          map.flyTo([ll.lat, ll.lng], 6, { duration: 1.2 });
+          setTimeout(function () {
+            openLightPanel(ll);
+          }, 900);
+        },
+        function () {
+          showToast("Location wasn't shared — tap the map to pick a spot instead.");
+        },
+        { timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    document.getElementById("light-here-btn").addEventListener("click", function () {
+      if (!map) return;
+      var center = map.getCenter();
+      openLightPanel({ lat: center.lat, lng: center.lng });
+    });
+
+    initMap();
+  </script>
+</body>
+</html>

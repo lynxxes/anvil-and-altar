@@ -145,6 +145,7 @@
         <a href="#pillars" data-nav="home" class="hover:text-amber-400 transition">Pillars</a>
         <a href="#books" data-nav="home" class="hover:text-amber-400 transition">The Books</a>
         <a href="#about" data-nav="home" class="hover:text-amber-400 transition">About</a>
+        <a href="fires/" class="text-amber-400 font-semibold hover:text-amber-300 transition">Light a Fire</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -166,6 +167,7 @@
       <a href="#pillars" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">Pillars</a>
       <a href="#books" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">The Books</a>
       <a href="#about" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">About</a>
+      <a href="fires/" class="block py-1.5 text-amber-400 font-semibold hover:text-amber-300">Light a Fire</a>
     </div>
   </header>
 
@@ -201,6 +203,10 @@
             </button>
             <a href="#books" class="px-5 py-3 rounded border steel-border bg-[#141619]/90 hover:border-amber-600/60 text-stone-200 font-semibold text-sm tracking-wide uppercase transition">
               Explore the Books
+            </a>
+            <a href="fires/" class="inline-flex items-center gap-2 px-5 py-3 rounded border border-amber-600/60 bg-amber-600/10 hover:bg-amber-600/20 text-amber-400 font-bold text-sm tracking-wide uppercase transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>
+              Light a Fire
             </a>
           </div>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2 font-stencil text-xs sm:text-sm tracking-[0.14em] text-stone-300">
@@ -409,7 +415,9 @@
   <footer class="border-t steel-border bg-[#090a0c] py-8 mt-auto">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
       <div>&copy; 2026 Anvil &amp; Altar &middot; Colin Schwager. Built for GitHub Pages.</div>
+      <div data-visitor-counter class="hidden font-stencil tracking-[0.18em] text-stone-400">MEN ON THE WALL: <span data-visitor-count class="text-amber-500">—</span></div>
       <div class="flex items-center gap-5">
+        <a href="fires/" class="hover:text-amber-400 transition">Light a Fire</a>
         <a href="https://www.amazon.com/clp/B0GW37TH1P?lv=shuf&channelId=500" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Iron &amp; Ether on Amazon</a>
         <a href="https://anvilandaltarblog.substack.com" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Substack</a>
         <a href="https://www.threads.com/@colinschwager" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Threads</a>
@@ -1150,5 +1158,7 @@
       routeFromHash();
     })();
   </script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="visitor-counter.js"></script>
 </body>
 </html>
