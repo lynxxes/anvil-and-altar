@@ -228,6 +228,10 @@
   <footer class="border-t steel-border bg-[#090a0c] py-8 mt-auto">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
       <div>&copy; 2026 Anvil &amp; Altar &middot; Colin Schwager. Built for GitHub Pages.</div>
+      <div class="flex flex-col items-center sm:items-end gap-1">
+        <div data-visitor-counter class="hidden font-stencil tracking-[0.18em] text-stone-400">MEN ON THE WALL: <span data-visitor-count class="text-amber-500">—</span></div>
+        <div data-live-counter class="hidden font-stencil tracking-[0.18em] text-stone-400">ON WATCH NOW: <span data-live-count class="text-amber-500">—</span></div>
+      </div>
       <div class="flex items-center gap-5">
         <a href="https://www.amazon.com/clp/B0GW37TH1P?lv=shuf&channelId=500" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Iron &amp; Ether on Amazon</a>
         <a href="https://anvilandaltarblog.substack.com" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Substack</a>
@@ -236,6 +240,9 @@
       </div>
     </div>
   </footer>
+
+  <script src="../firebase-config.js"></script>
+  <script type="module" src="../visitor-counter.js"></script>
 
 </body>
 </html>

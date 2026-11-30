@@ -8,6 +8,8 @@
      have to guard, and nothing throws.
    - Firestore collections used:
        stats/visitors   (doc)  { count: number }          — visitor counter
+       presence         (coll)  { lastSeenMs: number,     — live "on watch"
+                                 tab?: string }           —  presence, 30s heartbeat
        fires            (coll)  { lat, lng, createdAt,
                                  expiresAt, note? }       — watchfire map
    ========================================================================== */
@@ -128,6 +130,137 @@ export function subscribeVisitorCount(callback) {
     }
   });
   return function () {
+    unsubscribe();
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Live presence ("on watch now")                                      */
+/* ------------------------------------------------------------------ */
+
+const PRESENCE_GUARD_KEY = "aa_presence_id";
+const PRESENCE_HEARTBEAT_MS = 30 * 1000;
+const PRESENCE_FRESH_MS = 90 * 1000;
+
+let _presenceStarted = false;
+let _presenceDocId = null;
+let _presenceTimer = null;
+
+function makeTabId() {
+  return (
+    Date.now().toString(36) +
+    "-" +
+    Math.random().toString(36).slice(2, 10) +
+    "-" +
+    Math.random().toString(36).slice(2, 10)
+  );
+}
+
+async function writePresence() {
+  const db = await initFirebase();
+  if (!db || !_presenceDocId) return;
+  try {
+    await _firestore.setDoc(
+      _firestore.doc(db, "presence", _presenceDocId),
+      { lastSeenMs: Date.now(), tab: _presenceDocId },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("[anvil-altar] Presence heartbeat failed:", err);
+  }
+}
+
+async function removePresence() {
+  const db = await initFirebase();
+  if (!db || !_presenceDocId) return;
+  try {
+    await _firestore.deleteDoc(_firestore.doc(db, "presence", _presenceDocId));
+  } catch (err) {
+    /* best-effort only — stale docs age out of the live query anyway */
+  }
+}
+
+/**
+ * Announce this tab as live and keep it alive with a 30s heartbeat.
+ * One presence doc per tab (id stored in sessionStorage, so a refresh
+ * reuses the tab's doc). Safe to call repeatedly — only the first call
+ * starts it. No-op when Firebase is not configured. Never throws.
+ */
+export function startPresence() {
+  if (!FIREBASE_READY || _presenceStarted) return;
+  _presenceStarted = true;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      _presenceDocId = sessionStorage.getItem(PRESENCE_GUARD_KEY);
+      if (!_presenceDocId) {
+        _presenceDocId = makeTabId();
+        sessionStorage.setItem(PRESENCE_GUARD_KEY, _presenceDocId);
+      }
+    } else {
+      _presenceDocId = makeTabId();
+    }
+  } catch (err) {
+    _presenceDocId = makeTabId();
+  }
+  writePresence();
+  if (typeof setInterval !== "undefined") {
+    _presenceTimer = setInterval(writePresence, PRESENCE_HEARTBEAT_MS);
+  }
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", function () {
+      if (_presenceTimer) clearInterval(_presenceTimer);
+      removePresence();
+    });
+    window.addEventListener("beforeunload", function () {
+      removePresence();
+    });
+  }
+}
+
+/**
+ * Live-subscribe to the number of tabs currently on the site.
+ * Callback receives the count of presence docs with lastSeenMs within
+ * the last 90 seconds. The query re-runs every 30s so stale docs fall
+ * out as time passes. Returns an unsubscribe function (no-op when
+ * Firebase is not configured).
+ */
+export function subscribeLiveCount(callback) {
+  let unsubscribe = function () {};
+  let timer = null;
+  if (!FIREBASE_READY) return unsubscribe;
+  initFirebase().then(function (db) {
+    if (!db) return;
+    function runQuery() {
+      try {
+        unsubscribe();
+      } catch (err) {
+        /* ignore */
+      }
+      try {
+        const q = _firestore.query(
+          _firestore.collection(db, "presence"),
+          _firestore.where("lastSeenMs", ">", Date.now() - PRESENCE_FRESH_MS)
+        );
+        unsubscribe = _firestore.onSnapshot(
+          q,
+          function (snap) {
+            callback(snap.size);
+          },
+          function (err) {
+            console.warn("[anvil-altar] Live count listener failed:", err);
+          }
+        );
+      } catch (err) {
+        console.warn("[anvil-altar] Live count listener failed:", err);
+      }
+    }
+    runQuery();
+    if (typeof setInterval !== "undefined") {
+      timer = setInterval(runQuery, PRESENCE_HEARTBEAT_MS);
+    }
+  });
+  return function () {
+    if (timer) clearInterval(timer);
     unsubscribe();
   };
 }
