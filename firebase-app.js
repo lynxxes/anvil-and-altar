@@ -12,6 +12,8 @@
                                  tab?: string }           —  presence, 30s heartbeat
        fires            (coll)  { lat, lng, createdAt,
                                  expiresAt, note? }       — watchfire map
+       subscribers      (coll)  { email, createdAt,
+                                 source }                 — email signup
    ========================================================================== */
 
 const FIREBASE_SDK_VERSION = "10.14.1";
@@ -351,4 +353,40 @@ export function subscribeFires(callback) {
   return function () {
     unsubscribe();
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Email signup ("Join the Fireteam")                                  */
+/* ------------------------------------------------------------------ */
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Save one email to the subscribers collection. Stored as:
+ *   { email (trimmed + lowercased), createdAt (server timestamp),
+ *     source (page path, e.g. "/dispatch/gideon-at-the-winepress/") }
+ * Throws when Firebase is not configured, the email is invalid, or the
+ * write fails (e.g. the Firestore rules for subscribers are not applied
+ * yet) — callers should catch and show a message. Never throws on a
+ * duplicate: Firestore allows the same email twice, and dedup happens
+ * in the console on export.
+ */
+export async function subscribeEmail(email, source) {
+  const db = await initFirebase();
+  if (!db) throw new Error("Firebase is not configured yet.");
+  const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!EMAIL_RE.test(clean)) throw new Error("Enter a valid email address.");
+  const data = {
+    email: clean,
+    createdAt: _firestore.serverTimestamp(),
+    source:
+      typeof source === "string" && source
+        ? source.slice(0, 200)
+        : "site"
+  };
+  const ref = await _firestore.addDoc(
+    _firestore.collection(db, "subscribers"),
+    data
+  );
+  return ref.id;
 }

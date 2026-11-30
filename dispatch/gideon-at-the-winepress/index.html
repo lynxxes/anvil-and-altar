@@ -210,6 +210,17 @@
       <a href="https://www.amazon.com/clp/B0GW37TH1P?lv=shuf&channelId=500" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-bold text-amber-500 hover:text-amber-400 transition">Get the book &rarr;</a>
     </div>
 
+    <div class="rounded border border-amber-600/35 bg-[#141619] p-5 sm:p-6 mb-10">
+      <div class="font-stencil text-lg text-stone-100 mb-1">Join the Fireteam</div>
+      <p class="text-sm text-stone-400 mb-4">New dispatches every Monday, Wednesday, and Friday — straight to your inbox. No fluff. Just the work.</p>
+      <form data-signup-form class="flex flex-col sm:flex-row gap-3" novalidate>
+        <label class="sr-only" for="dispatch-join-email">Email address</label>
+        <input id="dispatch-join-email" data-signup-email type="email" required autocomplete="email" placeholder="your@email.com" class="flex-1 px-4 py-3 rounded border steel-border bg-[#0b0c0e] text-stone-100 placeholder:text-stone-500 text-sm focus:outline-none focus:border-amber-600/70" />
+        <button type="submit" class="px-5 py-3 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-sm tracking-wide uppercase transition">Join</button>
+      </form>
+      <p data-signup-message class="hidden text-sm mt-3" role="status"></p>
+    </div>
+
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <a href="https://lynxxes.github.io/anvil-and-altar/dispatch/    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <a href="https://lynxxes.github.io/anvil-and-altar/dispatch/watchman-at-the-gate/" class="text-left p-4 rounded border steel-border bg-[#141619] hover:border-amber-600/50 transition">
@@ -241,6 +252,7 @@
 
   <script src="../../firebase-config.js"></script>
   <script type="module" src="../../visitor-counter.js"></script>
+  <script type="module" src="../../email-signup.js"></script>
 
 </body>
 </html>
