@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anvil &amp; Altar | Dispatches for Men Who Build, Guard, and Stand</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-iron: #0b0c0e;
+      --bg-slate: #141619;
+      --bg-card: #191c20;
+      --border-steel: #2a2e35;
+      --ember: #d97706;
+      --ember-bright: #f59e0b;
+      --text-bone: #e7e5e4;
+      --text-ash: #a8a29e;
+    }
+    body {
+      background-color: var(--bg-iron);
+      color: var(--text-bone);
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+      letter-spacing: -0.02em;
+    }
+    .steel-border {
+      border-color: var(--border-steel);
+    }
+    .ember-glow:hover {
+      box-shadow: 0 0 24px rgba(217, 119, 6, 0.16);
+      border-color: rgba(217, 119, 6, 0.55);
+    }
+    .prose-dispatch p {
+      margin-bottom: 1.35rem;
+      line-height: 1.8;
+      color: #d6d3d1;
+      font-size: 1.0625rem;
+    }
+    .prose-dispatch h3 {
+      font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fafaf9;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+    }
+    .prose-dispatch blockquote {
+      border-left: 3px solid #d97706;
+      background: rgba(217, 119, 6, 0.06);
+      padding: 1rem 1.25rem;
+      margin: 1.75rem 0;
+      color: #f5f5f4;
+      font-style: italic;
+    }
+    .prose-dispatch ul {
+      list-style-type: square;
+      padding-left: 1.4rem;
+      margin-bottom: 1.5rem;
+      color: #d6d3d1;
+    }
+    .prose-dispatch li {
+      margin-bottom: 0.6rem;
+      line-height: 1.7;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0c0e; }
+    ::-webkit-scrollbar-thumb { background: #2a2e35; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444954; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-600/30 selection:text-amber-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b steel-border bg-[#0b0c0e]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded bg-amber-600/15 border border-amber-600/40 flex items-center justify-center text-amber-500 font-bold text-sm tracking-wider group-hover:bg-amber-600/25 transition">
+          A&amp;A
+        </span>
+        <div>
+          <span class="font-display text-lg sm:text-xl font-bold tracking-wide text-stone-100 block leading-none">
+            ANVIL &amp; ALTAR
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-stone-400 hidden sm:block mt-1">
+            Iron &amp; Ether · Stone &amp; Smoke
+          </span>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-300">
+        <a href="#dispatches" data-nav="home" class="hover:text-amber-400 transition">Dispatches</a>
+        <a href="#pillars" data-nav="home" class="hover:text-amber-400 transition">Pillars</a>
+        <a href="#books" data-nav="home" class="hover:text-amber-400 transition">The Books</a>
+        <a href="#about" data-nav="home" class="hover:text-amber-400 transition">About</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="bookmarks-toggle-btn" type="button" class="px-3 py-1.5 rounded border steel-border bg-[#141619] hover:border-amber-600/50 text-xs font-medium text-stone-300 flex items-center gap-1.5 transition">
+          <span>Saved</span>
+          <span id="saved-count-badge" class="px-1.5 py-0.5 rounded bg-amber-600/20 text-amber-400 text-[11px] font-semibold">0</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" class="md:hidden p-2 rounded border steel-border text-stone-300 hover:text-amber-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t steel-border bg-[#111317] px-4 py-3 space-y-2 text-sm">
+      <a href="#dispatches" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">Dispatches</a>
+      <a href="#pillars" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">Pillars</a>
+      <a href="#books" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">The Books</a>
+      <a href="#about" data-nav="home" class="block py-1.5 text-stone-300 hover:text-amber-400">About</a>
+    </div>
+  </header>
+
+  <!-- MAIN HOME VIEW -->
+  <main id="home-view" class="flex-1">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden border-b steel-border">
+      <div class="absolute inset-0">
+        <img src="assets/hero-anvil-altar.jpg" alt="Blacksmith anvil, hammer, and worn leather book" class="w-full h-full object-cover object-center opacity-45" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0c0e] via-[#0b0c0e]/75 to-[#0b0c0e]/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0c0e]/95 via-[#0b0c0e]/60 to-transparent"></div>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-amber-600/15 border border-amber-600/35 text-amber-400 text-xs font-semibold uppercase tracking-[0.18em] mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Field Dispatches for Men
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-stone-100 leading-[1.12] mb-5">
+            Forged in Truth.<br />Built for the Fight.
+          </h1>
+          <p class="text-stone-300 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
+            Gritty, practical writing on manhood, marriage, fatherhood, theology, men of the Bible, and real-world competence. Companion dispatches to <span class="text-stone-100 font-semibold">Iron &amp; Ether</span> and <span class="text-stone-100 font-semibold">Stone &amp; Smoke</span>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="hero-read-featured-btn" type="button" class="px-5 py-3 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-sm tracking-wide uppercase transition">
+              Read Latest Dispatch
+            </button>
+            <a href="#books" class="px-5 py-3 rounded border steel-border bg-[#141619]/90 hover:border-amber-600/60 text-stone-200 font-semibold text-sm tracking-wide uppercase transition">
+              Explore the Books
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pillars & Filter Bar -->
+    <section id="pillars" class="border-b steel-border bg-[#101215]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div id="pillar-filters" class="flex flex-wrap items-center gap-2"></div>
+          <div class="relative w-full lg:w-72 shrink-0">
+            <input id="search-input" type="search" placeholder="Search dispatches..." class="w-full pl-9 pr-3 py-2 rounded bg-[#181b20] border steel-border text-sm text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-600" />
+            <svg class="w-4 h-4 text-stone-500 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dispatches Grid -->
+    <section id="dispatches" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="flex items-baseline justify-between mb-8 border-b steel-border pb-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-100">Latest Dispatches</h2>
+          <p id="filter-status-text" class="text-sm text-stone-400 mt-1">Showing all 6 dispatches</p>
+        </div>
+        <button id="clear-filters-btn" type="button" class="hidden text-xs font-semibold uppercase tracking-wider text-amber-500 hover:text-amber-400">
+          Reset Filter
+        </button>
+      </div>
+
+      <div id="featured-container" class="mb-10"></div>
+      <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div id="empty-state" class="hidden text-center py-16 border steel-border rounded bg-[#141619]">
+        <p class="font-display text-xl text-stone-200 mb-2">No dispatches match that filter.</p>
+        <p class="text-sm text-stone-400 mb-5">Try another pillar or clear your search term.</p>
+        <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded bg-amber-600 text-stone-950 font-bold text-xs uppercase tracking-wider">
+          Show All Dispatches
+        </button>
+      </div>
+    </section>
+
+    <!-- The Bookshelf -->
+    <section id="books" class="border-t border-b steel-border bg-[#111317]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5">
+            <div class="rounded overflow-hidden border steel-border bg-[#191c20]">
+              <img src="assets/field-manual-smoke.jpg" alt="Weathered leather field journal and forged iron tools beside campfire embers" class="w-full aspect-[4/3] object-cover" />
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500">The Field Manuals</span>
+              <h2 class="font-display text-2xl sm:text-4xl font-bold text-stone-100 mt-2">
+                Books Built for the Trench, Not the Ivory Tower
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="p-5 rounded border steel-border bg-[#181b20] flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] uppercase tracking-widest font-bold text-amber-400">Available Now</span>
+                    <span class="text-[11px] text-stone-500">2026</span>
+                  </div>
+                  <h3 class="font-display text-xl font-bold text-stone-100 mb-2">Iron &amp; Ether</h3>
+                  <p class="text-xs text-stone-400 font-medium mb-3">A Field Manual for Modern Spiritual Warfare</p>
+                  <p class="text-sm text-stone-300 leading-relaxed mb-5">
+                    A direct, tactical guide for men who refuse to sleepwalk through spiritual conflict, household passivity, and cultural drift.
+                  </p>
+                </div>
+                <a href="https://a.co/d/032hqhOu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-2.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs uppercase tracking-wider transition">
+                  Get It on Amazon
+                </a>
+              </div>
+
+              <div class="p-5 rounded border steel-border bg-[#181b20] flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] uppercase tracking-widest font-bold text-stone-400">In Progress</span>
+                    <span class="text-[11px] text-stone-500">Upcoming</span>
+                  </div>
+                  <h3 class="font-display text-xl font-bold text-stone-100 mb-2">Stone &amp; Smoke</h3>
+                  <p class="text-xs text-stone-400 font-medium mb-3">Endurance, Discipline &amp; Standing Fast</p>
+                  <p class="text-sm text-stone-300 leading-relaxed mb-5">
+                    The follow-up manual focused on forged character, hard habits, and carrying weight when comfort runs dry.
+                  </p>
+                </div>
+                <button id="filter-books-btn" type="button" class="inline-flex items-center justify-center px-4 py-2.5 rounded border steel-border hover:border-amber-600/60 text-stone-200 font-semibold text-xs uppercase tracking-wider transition">
+                  Read Book Dispatches
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
+      <div class="rounded border steel-border bg-[#141619] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-8">
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500">About the Author</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-100 mt-2 mb-4">Colin Schwager</h2>
+          <p class="text-stone-300 leading-relaxed mb-4">
+            Colin Schwager is an author, husband, and father based on Long Island, New York, and the founder of Vanguard Ministries. He writes <span class="text-stone-100 font-medium">Anvil &amp; Altar</span> for men who want straight talk on faith, family leadership, and practical skill without watered-down platitudes.
+          </p>
+          <p class="text-sm text-stone-400">
+            His books include <span class="text-stone-200">Iron &amp; Ether: A Field Manual for Modern Spiritual Warfare</span>, <span class="text-stone-200">Static in the Suburbs</span>, and <span class="text-stone-200">Braving the Storm</span>.
+          </p>
+        </div>
+        <div class="md:col-span-4 flex flex-col gap-3 border-t md:border-t-0 md:border-l steel-border pt-6 md:pt-0 md:pl-8">
+          <div class="text-xs uppercase tracking-widest text-stone-400 font-semibold">Core Mandate</div>
+          <div class="text-sm text-stone-200">1. Keep the blade sharp.</div>
+          <div class="text-sm text-stone-200">2. Guard your own gate.</div>
+          <div class="text-sm text-stone-200">3. Bow only to the King.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ARTICLE READER VIEW -->
+  <article id="reader-view" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div class="mb-8 flex items-center justify-between gap-4 border-b steel-border pb-4">
+      <button id="back-to-dispatches-btn" type="button" class="inline-flex items-center gap-2 text-sm font-semibold text-amber-500 hover:text-amber-400 transition">
+        <span>&larr;</span>
+        <span>All Dispatches</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="reader-save-btn" type="button" class="px-3 py-1.5 rounded border steel-border bg-[#141619] hover:border-amber-600/60 text-xs font-semibold text-stone-200 transition">
+          Save Dispatch
+        </button>
+        <button id="reader-copy-btn" type="button" class="px-3 py-1.5 rounded border steel-border bg-[#141619] hover:border-amber-600/60 text-xs font-semibold text-stone-200 transition">
+          Copy Link
+        </button>
+      </div>
+    </div>
+
+    <header class="mb-8">
+      <div id="reader-tags" class="flex flex-wrap gap-2 mb-4"></div>
+      <h1 id="reader-title" class="font-display text-3xl sm:text-4xl font-bold text-stone-100 leading-tight mb-4"></h1>
+      <div id="reader-meta" class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-wider text-stone-400"></div>
+    </header>
+
+    <div id="reader-body" class="prose-dispatch border-b steel-border pb-10 mb-8"></div>
+
+    <div class="rounded border border-amber-600/35 bg-amber-600/5 p-6 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-1">Field Manual Tie-In</div>
+        <div class="font-display text-lg font-bold text-stone-100">Iron &amp; Ether: A Field Manual for Modern Spiritual Warfare</div>
+        <p class="text-sm text-stone-300 mt-1">Take the full playbook into your daily routine.</p>
+      </div>
+      <a href="https://a.co/d/032hqhOu" target="_blank" rel="noopener noreferrer" class="shrink-0 px-4 py-2.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs uppercase tracking-wider text-center transition">
+        Get the Book
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <button id="prev-article-btn" type="button" class="text-left p-4 rounded border steel-border bg-[#141619] hover:border-amber-600/50 transition">
+        <span class="text-[11px] uppercase tracking-widest text-stone-500 block mb-1">&larr; Previous</span>
+        <span id="prev-article-title" class="text-sm font-semibold text-stone-200 line-clamp-1"></span>
+      </button>
+      <button id="next-article-btn" type="button" class="text-right p-4 rounded border steel-border bg-[#141619] hover:border-amber-600/50 transition">
+        <span class="text-[11px] uppercase tracking-widest text-stone-500 block mb-1">Next &rarr;</span>
+        <span id="next-article-title" class="text-sm font-semibold text-stone-200 line-clamp-1"></span>
+      </button>
+    </div>
+  </article>
+
+  <!-- Saved Bookmarks Modal -->
+  <div id="saved-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded border steel-border bg-[#141619] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b steel-border flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-stone-100">Saved Dispatches</h3>
+        <button id="close-saved-modal-btn" type="button" class="text-stone-400 hover:text-stone-100 text-sm font-semibold">Close</button>
+      </div>
+      <div id="saved-modal-list" class="p-5 max-h-96 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded border border-amber-600/50 bg-[#181b20] text-stone-100 text-sm font-medium shadow-xl"></div>
+
+  <!-- Footer -->
+  <footer class="border-t steel-border bg-[#090a0c] py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <div>&copy; 2026 Anvil &amp; Altar &middot; Colin Schwager. Built for GitHub Pages.</div>
+      <div class="flex items-center gap-5">
+        <a href="https://a.co/d/032hqhOu" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition">Iron &amp; Ether on Amazon</a>
+        <a href="#dispatches" data-nav="home" class="hover:text-amber-400 transition">Top Dispatches</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PILLARS = [
+      "All",
+      "Manhood",
+      "Fatherhood",
+      "Husbandhood",
+      "Man of God",
+      "Theology",
+      "Men of the Bible",
+      "Practical Skills",
+      "The Books"
+    ];
+
+    const DISPATCHES = [
+      {
+        id: "soft-self-help-wont-forge-steel",
+        title: "Soft Self-Help Won't Forge Steel: Why Modern Men Need a Field Manual",
+        subtitle: "Comfort culture sells men breathing exercises while their households starve for leadership. Here is why discipline and spiritual grit matter.",
+        pillars: ["Manhood", "The Books"],
+        date: "2026-11-29",
+        readTime: "5 min read",
+        featured: true,
+        body: `
+          <p>Walk into any bookstore and look at the advice aimed at men right now. Most of it reads like a spa brochure. Affirmations, gentle boundary scripts, and ten ways to lower your stress by caring less. None of it prepares a man to stand in a room when the pressure spikes, his family is watching, and the easy exit is sitting wide open.</p>
+          <p>Steel does not get strong by staying room temperature. It gets heated, struck on an anvil, quenched, and ground down until the slag falls off. That is the core premise behind <em>Iron &amp; Ether</em>. Spiritual life and daily manhood are not weekend hobbies. They are a campaign.</p>
+          <h3>The Cost of Passive Religion</h3>
+          <p>Too many churches and podcasts treat men like fragile consumers who need to be entertained into showing up. When you lower the bar to keep seats warm, you train men to stay soft. A man who will not confront his own laziness at 6:00 AM is not going to confront cultural rot or spiritual attack at 6:00 PM.</p>
+          <blockquote>"Watch, stand fast in the faith, be brave, be strong." That is not a suggestion for a quiet retreat. It is a standing order for men under fire.</blockquote>
+          <h3>Three Rules for the Daily Trench</h3>
+          <ul>
+            <li><strong>Audit your inputs first thing:</strong> Touch Scripture before you touch a news feed or social thread.</li>
+            <li><strong>Own the friction in your house:</strong> Do not wait for your wife to carry the emotional and logistical weight you were built to shoulder.</li>
+            <li><strong>Build physical proof of discipline:</strong> Lift heavy things, fix broken hardware, and finish what you start even when nobody claps.</li>
+          </ul>
+          <p>You do not need another motivational quote. You need a standard you refuse to drop when you are tired.</p>
+        `
+      },
+      {
+        id: "watchman-at-the-gate",
+        title: "The Watchman at the Gate: Setting the Standard in Your Own House",
+        subtitle: "Fathers lock their front doors every night, then hand their kids an unlocked screen. Leadership starts with what you let across the threshold.",
+        pillars: ["Fatherhood", "Husbandhood"],
+        date: "2026-11-27",
+        readTime: "4 min read",
+        featured: false,
+        body: `
+          <p>Every decent father checks the locks before he goes to bed. You walk the hallway, verify the deadbolt, and make sure the garage is shut. You do it without thinking because protecting your home is baked into your bones.</p>
+          <p>Yet the biggest threats to your children's minds do not kick down the front door. They walk straight through Wi-Fi, unmonitored algorithms, and the quiet exhaustion that convinces a tired dad to hand over a tablet just to buy twenty minutes of silence.</p>
+          <h3>Presence Beats Lectures</h3>
+          <p>Your kids will not remember a thirty-minute speech on character. They will remember whether you put your phone face down at dinner, whether you spoke to their mother with steady respect when the week went sideways, and whether your "no" meant no.</p>
+          <h3>Practical Gatekeeping</h3>
+          <ul>
+            <li><strong>Device docking outside bedrooms:</strong> Every screen charges in a common room overnight. No exceptions.</li>
+            <li><strong>First five minutes home:</strong> Leave work frustration in the driveway. Walk through the door ready to engage your wife and kids first.</li>
+            <li><strong>Model repentance fast:</strong> When you lose your temper, apologize clearly and without excuses. Strength owns its failures in the open.</li>
+          </ul>
+        `
+      },
+      {
+        id: "gideon-at-the-winepress",
+        title: "Gideon at the Winepress: Fear, Obedience, and Cutting Down the Altar",
+        subtitle: "Before God ever sent Gideon against Midian, He made him tear down the idol in his own father's backyard at midnight.",
+        pillars: ["Men of the Bible", "Theology"],
+        date: "2026-11-24",
+        readTime: "6 min read",
+        featured: false,
+        body: `
+          <p>When we meet Gideon in Judges 6, he is not leading a charge. He is hiding in a winepress threshing wheat so Midianite raiders will not spot him. He is exhausted, cynical, and convinced God has walked away from Israel.</p>
+          <p>And what does the angel of the Lord call him while he is crouching in the dirt? "Mighty man of valor."</p>
+          <h3>The Assignment Nobody Wants</h3>
+          <p>God did not hand Gideon a trumpet and an army on day one. First, He told him to take his father's bull, tear down the altar of Baal in his own household, cut down the wooden Asherah pole beside it, and build a proper altar to the Lord.</p>
+          <p>Gideon was terrified of his own family and neighbors, so he did the job at night. That detail matters. Obedience does not require feeling fearless. It requires moving your feet while your hands are shaking.</p>
+          <blockquote>Before you try to reform a nation or preach to strangers, tear down the compromised altars sitting in your own backyard.</blockquote>
+          <p>Real theology is never abstract. It demands that you clean house first, even when it costs you reputation with people who preferred you quiet.</p>
+        `
+      },
+      {
+        id: "fire-edge-and-maintenance",
+        title: "Fire, Edge, and Maintenance: Three Things Every Man Should Keep Alive",
+        subtitle: "A dull blade, a wet tinder bundle, and deferred maintenance all tell the same story. Competence is built in small, unglamorous reps.",
+        pillars: ["Practical Skills", "Manhood"],
+        date: "2026-11-21",
+        readTime: "5 min read",
+        featured: false,
+        body: `
+          <p>Practical competence changes how a man carries himself. When you know how to fix what breaks, keep a blade keen, and start a fire when the kindling is damp, you stop panicking when plans go off script.</p>
+          <h3>1. Keep a Working Edge</h3>
+          <p>A dull knife is more dangerous than a sharp one because it forces you to push harder and lose control. Learn a consistent 20-degree angle on a whetstone or field sharpener. Ten slow strokes per side after heavy use beats an hour of grinding out nicks once a year.</p>
+          <h3>2. Build a Fire in Damp Weather</h3>
+          <p>Anyone can light dry newspaper. In real wind or damp woods, split dead standing wood to reach the dry heartwood inside. Shave fine feather sticks, stack a solid base off wet ground, and shield your ignition source before you ever strike a ferro rod.</p>
+          <h3>3. Never Let Maintenance Pile Up</h3>
+          <p>Oil the hinges, check the tire pressure, clear the gutters, and tighten the loose deck screw the day you notice it. Small neglect compounds into expensive emergencies. Order in your garage and tools mirrors order in your head.</p>
+        `
+      },
+      {
+        id: "stone-and-smoke-habits",
+        title: "Stone & Smoke: Building Habits That Outlast Your Mood",
+        subtitle: "Emotion is terrible fuel for a long campaign. A preview of the core mindset behind Stone & Smoke.",
+        pillars: ["Man of God", "The Books"],
+        date: "2026-11-18",
+        readTime: "4 min read",
+        featured: false,
+        body: `
+          <p>Motivation is weather. It rolls in warm on Sunday morning and evaporates by Tuesday afternoon when the truck needs repairs and an inbox catches fire. If your prayer life, training, and marriage depend on how inspired you feel at sunrise, you are going to quit ten times a month.</p>
+          <p><em>Stone &amp; Smoke</em> is built around a simple contrast: smoke rises fast and disappears in the wind, while stone holds weight for centuries. Godly men are not built on emotional highs. They are built on non-negotiable habits.</p>
+          <h3>Anchor Your Day to Stone</h3>
+          <ul>
+            <li><strong>Fixed wake time:</strong> Do not negotiate with the snooze button. Winning the first decision sets the tone for the next twelve hours.</li>
+            <li><strong>Scripture and prayer on schedule:</strong> Same chair, same hour, rain or shine.</li>
+            <li><strong>Written accountability:</strong> Track what you actually did, not what you meant to do.</li>
+          </ul>
+        `
+      },
+      {
+        id: "weight-of-your-word",
+        title: "The Weight of Your Word: Why a Husband's Promises Are Load-Bearing",
+        subtitle: "Your wife does not need grand speeches. She needs to know that when you say you will handle something, the weight is off her back.",
+        pillars: ["Husbandhood", "Man of God"],
+        date: "2026-11-14",
+        readTime: "4 min read",
+        featured: false,
+        body: `
+          <p>In construction, a load-bearing beam does not get applause. It just holds up the roof year after year without buckling. In a marriage, your word is supposed to function the same way.</p>
+          <p>When a husband says, "I'll take care of it," and three weeks later the task is still sitting untouched, he is not just missing a chore. He is teaching his wife that she has to be the backup plan for everything.</p>
+          <h3>How to Rebuild Trust Fast</h3>
+          <p>Stop overpromising to avoid brief tension. Write down what you commit to, set a real deadline, and execute it before she has to ask twice. When you love your wife as Christ loved the church, that love shows up in reliability, sacrifice, and steady follow-through.</p>
+        `
+      }
+    ];
+
+    let activePillar = "All";
+    let searchQuery = "";
+    let currentArticleId = null;
+    let savedIds = [];
+
+    try {
+      const stored = localStorage.getItem("anvil_altar_saved");
+      if (stored) savedIds = JSON.parse(stored);
+    } catch (e) {
+      savedIds = [];
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem("anvil_altar_saved", JSON.stringify(savedIds));
+      } catch (e) {}
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById("saved-count-badge");
+      if (badge) badge.textContent = String(savedIds.length);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2400);
+    }
+
+    function formatDate(iso) {
+      const parts = iso.split("-");
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderPillars() {
+      const container = document.getElementById("pillar-filters");
+      container.innerHTML = "";
+      PILLARS.forEach((pillar) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = activePillar === pillar;
+        btn.className = isActive
+          ? "px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider bg-amber-600 text-stone-950 transition"
+          : "px-3 py-1.5 rounded text-xs font-semibold uppercase tracking-wider bg-[#181b20] border steel-border text-stone-300 hover:border-amber-600/60 hover:text-amber-400 transition";
+        btn.textContent = pillar;
+        btn.addEventListener("click", () => {
+          activePillar = pillar;
+          renderPillars();
+          renderDispatches();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getFilteredDispatches() {
+      return DISPATCHES.filter((item) => {
+        const matchesPillar = activePillar === "All" || item.pillars.includes(activePillar);
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.pillars.some((p) => p.toLowerCase().includes(q));
+        return matchesPillar && matchesQuery;
+      });
+    }
+
+    function renderDispatches() {
+      const filtered = getFilteredDispatches();
+      const statusText = document.getElementById("filter-status-text");
+      const clearBtn = document.getElementById("clear-filters-btn");
+      const featuredContainer = document.getElementById("featured-container");
+      const grid = document.getElementById("articles-grid");
+      const emptyState = document.getElementById("empty-state");
+
+      const isFiltered = activePillar !== "All" || searchQuery.trim() !== "";
+      clearBtn.classList.toggle("hidden", !isFiltered);
+
+      statusText.textContent = isFiltered
+        ? `Showing ${filtered.length} dispatch${filtered.length === 1 ? "" : "es"}`
+        : `Showing all ${filtered.length} dispatches`;
+
+      featuredContainer.innerHTML = "";
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      let gridItems = filtered;
+      if (!isFiltered) {
+        const feat = filtered.find((d) => d.featured) || filtered[0];
+        gridItems = filtered.filter((d) => d.id !== feat.id);
+        featuredContainer.appendChild(createFeaturedCard(feat));
+      }
+
+      gridItems.forEach((article) => {
+        grid.appendChild(createArticleCard(article));
+      });
+    }
+
+    function createFeaturedCard(article) {
+      const card = document.createElement("div");
+      card.className = "rounded border steel-border bg-[#15181c] p-6 sm:p-8 ember-glow transition cursor-pointer";
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-amber-600/20 border border-amber-600/40 text-amber-400 text-[11px] font-bold uppercase tracking-wider">Featured</span>
+            ${article.pillars.map((p) => `<span class="px-2.5 py-0.5 rounded bg-[#1f2329] text-stone-300 text-[11px] font-semibold uppercase tracking-wider">${p}</span>`).join("")}
+          </div>
+          <span class="text-xs text-stone-400">${formatDate(article.date)} &middot; ${article.readTime}</span>
+        </div>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold text-stone-100 mb-3">${article.title}</h3>
+        <p class="text-stone-300 text-base leading-relaxed mb-5 max-w-3xl">${article.subtitle}</p>
+        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500">
+          <span>Read Full Dispatch</span>
+          <span>&rarr;</span>
+        </div>
+      `;
+      card.addEventListener("click", () => openArticle(article.id));
+      return card;
+    }
+
+    function createArticleCard(article) {
+      const isSaved = savedIds.includes(article.id);
+      const card = document.createElement("article");
+      card.className = "rounded border steel-border bg-[#15181c] p-6 flex flex-col justify-between ember-glow transition";
+      card.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-3">
+            ${article.pillars.map((p) => `<span class="px-2 py-0.5 rounded bg-[#1f2329] text-stone-300 text-[10px] font-semibold uppercase tracking-wider">${p}</span>`).join("")}
+          </div>
+          <h3 class="font-display text-xl font-bold text-stone-100 leading-snug mb-2.5 cursor-pointer hover:text-amber-400 transition" data-open="${article.id}">${article.title}</h3>
+          <p class="text-sm text-stone-400 leading-relaxed mb-5">${article.subtitle}</p>
+        </div>
+        <div class="pt-4 border-t steel-border flex items-center justify-between text-xs text-stone-400">
+          <span>${formatDate(article.date)} &middot; ${article.readTime}</span>
+          <div class="flex items-center gap-3">
+            <button type="button" data-save="${article.id}" class="font-semibold ${isSaved ? "text-amber-400" : "text-stone-400 hover:text-stone-200"} transition">
+              ${isSaved ? "Saved" : "Save"}
+            </button>
+            <button type="button" data-open="${article.id}" class="font-bold uppercase tracking-wider text-amber-500 hover:text-amber-400 transition">
+              Read &rarr;
+            </button>
+          </div>
+        </div>
+      `;
+
+      card.querySelectorAll("[data-open]").forEach((el) => {
+        el.addEventListener("click", () => openArticle(article.id));
+      });
+      const saveBtn = card.querySelector("[data-save]");
+      saveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSave(article.id);
+        renderDispatches();
+      });
+      return card;
+    }
+
+    function toggleSave(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter((x) => x !== id);
+        showToast("Removed from saved dispatches");
+      } else {
+        savedIds.push(id);
+        showToast("Dispatch saved");
+      }
+      persistSaved();
+      if (currentArticleId === id) updateReaderSaveBtn();
+    }
+
+    function updateReaderSaveBtn() {
+      const btn = document.getElementById("reader-save-btn");
+      if (!btn || !currentArticleId) return;
+      const isSaved = savedIds.includes(currentArticleId);
+      btn.textContent = isSaved ? "Saved ✓" : "Save Dispatch";
+      btn.classList.toggle("border-amber-600/60", isSaved);
+      btn.classList.toggle("text-amber-400", isSaved);
+    }
+
+    function openArticle(id) {
+      const idx = DISPATCHES.findIndex((d) => d.id === id);
+      if (idx === -1) return;
+      const article = DISPATCHES[idx];
+      currentArticleId = id;
+
+      document.getElementById("home-view").classList.add("hidden");
+      document.getElementById("reader-view").classList.remove("hidden");
+
+      document.getElementById("reader-tags").innerHTML = article.pillars
+        .map((p) => `<span class="px-2.5 py-0.5 rounded bg-amber-600/15 border border-amber-600/35 text-amber-400 text-[11px] font-bold uppercase tracking-wider">${p}</span>`)
+        .join("");
+
+      document.getElementById("reader-title").textContent = article.title;
+      document.getElementById("reader-meta").textContent = `By Colin Schwager  ·  ${formatDate(article.date)}  ·  ${article.readTime}`;
+      document.getElementById("reader-body").innerHTML = article.body;
+
+      updateReaderSaveBtn();
+
+      const prevIdx = (idx - 1 + DISPATCHES.length) % DISPATCHES.length;
+      const nextIdx = (idx + 1) % DISPATCHES.length;
+      const prevBtn = document.getElementById("prev-article-btn");
+      const nextBtn = document.getElementById("next-article-btn");
+      document.getElementById("prev-article-title").textContent = DISPATCHES[prevIdx].title;
+      document.getElementById("next-article-title").textContent = DISPATCHES[nextIdx].title;
+
+      prevBtn.onclick = () => openArticle(DISPATCHES[prevIdx].id);
+      nextBtn.onclick = () => openArticle(DISPATCHES[nextIdx].id);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeReader() {
+      currentArticleId = null;
+      document.getElementById("reader-view").classList.add("hidden");
+      document.getElementById("home-view").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSavedModal() {
+      const list = document.getElementById("saved-modal-list");
+      list.innerHTML = "";
+      if (savedIds.length === 0) {
+        list.innerHTML = `<p class="text-sm text-stone-400 text-center py-6">No saved dispatches yet. Click "Save" on any article to keep it here.</p>`;
+        return;
+      }
+      savedIds.forEach((id) => {
+        const art = DISPATCHES.find((d) => d.id === id);
+        if (!art) return;
+        const row = document.createElement("div");
+        row.className = "p-3.5 rounded border steel-border bg-[#191c20] flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <button type="button" class="text-left text-sm font-semibold text-stone-100 hover:text-amber-400 truncate block w-full">${art.title}</button>
+            <span class="text-xs text-stone-400">${art.pillars.join(" · ")}</span>
+          </div>
+          <button type="button" class="text-xs text-stone-400 hover:text-red-400 shrink-0 font-semibold">Remove</button>
+        `;
+        const [openBtn, removeBtn] = row.querySelectorAll("button");
+        openBtn.addEventListener("click", () => {
+          document.getElementById("saved-modal").classList.add("hidden");
+          openArticle(art.id);
+        });
+        removeBtn.addEventListener("click", () => {
+          toggleSave(art.id);
+          renderSavedModal();
+          renderDispatches();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("brand-home-btn").addEventListener("click", closeReader);
+    document.getElementById("back-to-dispatches-btn").addEventListener("click", closeReader);
+
+    document.querySelectorAll('[data-nav="home"]').forEach((link) => {
+      link.addEventListener("click", () => {
+        if (currentArticleId) {
+          document.getElementById("reader-view").classList.add("hidden");
+          document.getElementById("home-view").classList.remove("hidden");
+          currentArticleId = null;
+        }
+        document.getElementById("mobile-menu").classList.add("hidden");
+      });
+    });
+
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    });
+
+    document.getElementById("hero-read-featured-btn").addEventListener("click", () => {
+      const feat = DISPATCHES.find((d) => d.featured) || DISPATCHES[0];
+      openArticle(feat.id);
+    });
+
+    document.getElementById("filter-books-btn").addEventListener("click", () => {
+      activePillar = "The Books";
+      renderPillars();
+      renderDispatches();
+      document.getElementById("dispatches").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderDispatches();
+    });
+
+    function resetFilters() {
+      activePillar = "All";
+      searchQuery = "";
+      document.getElementById("search-input").value = "";
+      renderPillars();
+      renderDispatches();
+    }
+
+    document.getElementById("clear-filters-btn").addEventListener("click", resetFilters);
+    document.getElementById("empty-reset-btn").addEventListener("click", resetFilters);
+
+    document.getElementById("reader-save-btn").addEventListener("click", () => {
+      if (currentArticleId) {
+        toggleSave(currentArticleId);
+        renderDispatches();
+      }
+    });
+
+    document.getElementById("reader-copy-btn").addEventListener("click", () => {
+      const url = window.location.href.split("#")[0] + "#" + (currentArticleId || "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast("Dispatch link copied")).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Dispatch link copied");
+      } catch (e) {
+        showToast("Copy unavailable in preview");
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("bookmarks-toggle-btn").addEventListener("click", () => {
+      renderSavedModal();
+      document.getElementById("saved-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("close-saved-modal-btn").addEventListener("click", () => {
+      document.getElementById("saved-modal").classList.add("hidden");
+    });
+
+    document.getElementById("saved-modal").addEventListener("click", (e) => {
+      if (e.target.id === "saved-modal") {
+        document.getElementById("saved-modal").classList.add("hidden");
+      }
+    });
+
+    updateSavedBadge();
+    renderPillars();
+    renderDispatches();
+  </script>
+</body>
+</html>
