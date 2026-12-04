@@ -163,9 +163,25 @@
         <a href="https://lynxxes.github.io/anvil-and-altar/#pillars" class="hover:text-amber-400 transition">Pillars</a>
         <a href="https://lynxxes.github.io/anvil-and-altar/#books" class="hover:text-amber-400 transition">The Books</a>
         <a href="https://lynxxes.github.io/anvil-and-altar/#about" class="hover:text-amber-400 transition">About</a>
+        <a href="https://lynxxes.github.io/anvil-and-altar/fires/" class="text-amber-400 font-semibold hover:text-amber-300 transition">Light a Fire</a>
+        <a href="https://anvil-altar-shop.fourthwall.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold transition">Shop</a>
       </nav>
 
       <a href="https://lynxxes.github.io/anvil-and-altar/" class="px-3 py-1.5 rounded border steel-border bg-[#141619] hover:border-amber-600/50 text-xs font-medium text-stone-300 transition">All Dispatches</a>
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" class="md:hidden p-2 rounded border steel-border text-stone-300 hover:text-amber-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t steel-border bg-[#111317] px-4 py-3 space-y-2 text-sm">
+      <a href="https://lynxxes.github.io/anvil-and-altar/#dispatches" class="block py-1.5 text-stone-300 hover:text-amber-400">Dispatches</a>
+      <a href="https://lynxxes.github.io/anvil-and-altar/#pillars" class="block py-1.5 text-stone-300 hover:text-amber-400">Pillars</a>
+      <a href="https://lynxxes.github.io/anvil-and-altar/#books" class="block py-1.5 text-stone-300 hover:text-amber-400">The Books</a>
+      <a href="https://lynxxes.github.io/anvil-and-altar/#about" class="block py-1.5 text-stone-300 hover:text-amber-400">About</a>
+      <a href="https://lynxxes.github.io/anvil-and-altar/fires/" class="block py-1.5 text-amber-400 font-semibold hover:text-amber-300">Light a Fire</a>
+      <a href="https://anvil-altar-shop.fourthwall.com" target="_blank" rel="noopener noreferrer" class="block py-1.5 text-amber-400 font-semibold hover:text-amber-300">Shop</a>
     </div>
   </header>
   <div class="hazard-stripe"></div>
@@ -987,6 +1003,17 @@
 
   <script src="../../firebase-config.js"></script>
   <script type="module" src="../../visitor-counter.js"></script>
+
+  <script>
+    document.getElementById("mobile-menu-btn").addEventListener("click", function () {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    });
+    document.querySelectorAll("#mobile-menu a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        document.getElementById("mobile-menu").classList.add("hidden");
+      });
+    });
+  </script>
 
 </body>
 </html>
